@@ -5,11 +5,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Application-specific tuning knobs for the outbound call to the hosted model.
- * These are independent of Spring AI's own connection/read timeouts and are
- * used to bound how long the service layer waits before failing fast.
- *
- * <p>Configured via {@code app.ai.*} in application.yml.</p>
+ * Application-specific tuning knobs for the outbound call to the hosted LLM.
+ * Configured via {@code app.ai.*} in application.yml.
  */
 @Configuration
 @ConfigurationProperties(prefix = "app.ai")
@@ -21,4 +18,20 @@ public class AiProperties {
      * before raising a timeout error to the caller.
      */
     private long timeoutSeconds = 30;
+
+    /**
+     * Maximum retry attempts on transient upstream rate limits (HTTP 429).
+     */
+    private int maxRateLimitRetries = 2;
+
+    /**
+     * Initial backoff in milliseconds when retrying after a rate limit response.
+     */
+    private long retryBackoffMs = 500;
+
+    /**
+     * Enables LLM-assisted disambiguation/fallback when the deterministic Intent Engine
+     * returns LOW confidence or ambiguous signals.
+     */
+    private boolean enableLlmFallback = true;
 }

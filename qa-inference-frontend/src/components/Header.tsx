@@ -6,9 +6,23 @@ import {
   RefreshCw,
   Settings,
   Sun,
+  UserCheck,
 } from 'lucide-react';
+import { DEMO_USERS, type UserIdentity } from '../types/wealth';
+
+export type ActiveTab =
+  | 'chat'
+  | 'agent'
+  | 'dashboard'
+  | 'docs'
+  | 'pipeline'
+  | 'variations';
 
 interface HeaderProps {
+  activeTab: ActiveTab;
+  onChangeTab: (tab: ActiveTab) => void;
+  currentUser: UserIdentity;
+  onChangeUser: (user: UserIdentity) => void;
   healthStatus: 'UP' | 'DOWN' | 'UNKNOWN';
   isCheckingHealth: boolean;
   lastCheckedHealth: Date | null;
@@ -22,6 +36,10 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  activeTab,
+  onChangeTab,
+  currentUser,
+  onChangeUser,
   healthStatus,
   isCheckingHealth,
   lastCheckedHealth,
@@ -51,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-gray-200/80 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md">
-      <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
         {/* Left: Branding & Status */}
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center shadow-xs">
@@ -115,23 +133,71 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Right Actions: New Chat, Dark/Light, Settings */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Right Actions: Mode Tabs, User Context, New Chat, Dark/Light, Settings */}
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+          <nav className="flex items-center p-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 mr-1" aria-label="Workspace mode">
+            {(
+              [
+                { id: 'chat', label: 'AI Chat' },
+                { id: 'agent', label: 'Wealth Agent' },
+                { id: 'dashboard', label: 'Dashboard' },
+                { id: 'docs', label: 'Docs & Reports' },
+                { id: 'pipeline', label: 'NL Pipeline' },
+                { id: 'variations', label: '10 Variations' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onChangeTab(tab.id)}
+                className={`px-2 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  activeTab === tab.id
+                    ? 'bg-white dark:bg-gray-900 text-blue-600 dark:text-blue-400 shadow-xs'
+                    : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Active User Role Context */}
+          <div className="hidden md:flex items-center gap-1 px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs">
+            <UserCheck className="w-3.5 h-3.5 text-emerald-500" />
+            <select
+              value={currentUser.userId}
+              onChange={(e) => {
+                const found = DEMO_USERS.find((u) => u.userId === e.target.value);
+                if (found) onChangeUser(found);
+              }}
+              aria-label="Active user identity"
+              className="bg-transparent text-xs font-medium text-gray-700 dark:text-gray-200 focus:outline-none cursor-pointer"
+            >
+              {DEMO_USERS.map((u) => (
+                <option key={u.userId} value={u.userId} className="dark:bg-gray-900">
+                  {u.displayName}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* New Chat Button */}
-          <button
-            type="button"
-            onClick={onNewChat}
-            disabled={messageCount === 0}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              messageCount > 0
-                ? 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer'
-                : 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
-            }`}
-            title="Start new conversation (clears history)"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">New Chat</span>
-          </button>
+          {activeTab === 'chat' && (
+            <button
+              type="button"
+              onClick={onNewChat}
+              disabled={messageCount === 0}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                messageCount > 0
+                  ? 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer'
+                  : 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
+              }`}
+              title="Start new conversation (clears history)"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span className="hidden sm:inline">New Chat</span>
+            </button>
+          )}
 
           {/* Theme Toggle */}
           <button

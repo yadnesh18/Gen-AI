@@ -2,6 +2,11 @@ spring:
   application:
     name: qa-inference-service
 
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/wealth_management}
+      database: ${MONGODB_DATABASE:wealth_management}
+
   ai:
     openai:
       base-url: ${GROQ_BASE_URL:https://api.groq.com/openai}
@@ -17,6 +22,13 @@ spring:
 app:
   ai:
     timeout-seconds: ${AI_TIMEOUT_SECONDS:30}
+    max-rate-limit-retries: ${AI_MAX_RATE_LIMIT_RETRIES:2}
+    retry-backoff-ms: ${AI_RETRY_BACKOFF_MS:500}
+    enable-llm-fallback: ${AI_ENABLE_LLM_FALLBACK:true}
+  memory:
+    max-turns: ${MEMORY_MAX_TURNS:10}
+  security:
+    rate-limit-per-minute: ${API_RATE_LIMIT_PER_MINUTE:60}
 
 server:
   port: ${SERVER_PORT:8080}

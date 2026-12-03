@@ -23,10 +23,27 @@ export function useHealth(baseUrl = '', mockMode = false, pollIntervalMs = 30000
   }, [baseUrl, mockMode]);
 
   useEffect(() => {
-    check();
+    let active = true;
+    checkBackendHealth(baseUrl, mockMode)
+      .then((result) => {
+        if (active) {
+          setStatus(result.status);
+          setDetails(result.details);
+          setLastChecked(new Date());
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setStatus('DOWN');
+          setLastChecked(new Date());
+        }
+      });
     const interval = setInterval(check, pollIntervalMs);
-    return () => clearInterval(interval);
-  }, [check, pollIntervalMs]);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [baseUrl, mockMode, check, pollIntervalMs]);
 
   return {
     status,
